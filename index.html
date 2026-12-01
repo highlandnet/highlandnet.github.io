@@ -167,6 +167,17 @@
 
 <script>
   'use strict';
+  const cleanUrl = new URL(window.location.href);
+
+for (const key of [...cleanUrl.searchParams.keys()]) {
+  if (key.toLowerCase().startsWith('utm_')) {
+    cleanUrl.searchParams.delete(key);
+  }
+}
+
+if (cleanUrl.href !== window.location.href) {
+  history.replaceState(null, '', cleanUrl.href);
+}
 
   const APP_URL =
     'https://script.google.com/macros/s/AKfycbxS859bY2hYOz-Ss1WpABRUZPeDKRbGr03MJBlLiKoHB5Kb1VP5OZ_5EJQcbI1VNfGK/exec';
