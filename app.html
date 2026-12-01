@@ -39,8 +39,9 @@ function start() {
   const valid = key === 'invite' ? /^HN-[A-F0-9]{32}$/.test(value) : /^(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}){2}$/i.test(value);
   if (!valid) {status.textContent = 'Некорректная ссылка.'; return;}
   const url = new URL(APP_URL);
-  if (key !== 'guest') {url.searchParams.set(key,value); location.replace(url.href); return;}
-  url.searchParams.set('guest','1');
+  const pilot = key === 'token' && new URL(location.href).searchParams.get('pilot') === '1';
+  if (key !== 'guest' && !pilot) {url.searchParams.set(key,value); location.replace(url.href); return;}
+  if (key === 'guest') url.searchParams.set('guest','1');
   url.searchParams.set('token',value);
   url.searchParams.set('embed','1');
   const frame = document.getElementById('app');
@@ -52,10 +53,4 @@ window.addEventListener('message', event => {
   if (window.self !== window.top || event.data?.type !== 'HN_EMBED_TEST' ||
       !event.origin.startsWith('https://') || !event.source ||
       typeof event.data.nonce !== 'string') return;
-  event.source.postMessage({type:'HN_EMBED_TEST_REPLY',nonce:event.data.nonce},event.origin);
-});
-start();
-window.addEventListener('hashchange', () => location.reload());
-</script>
-</body>
-</html>
+  event.source.postMessage({type:'HN_EMBED_TEST_REPLY',nonce:event.data.n
