@@ -133,6 +133,11 @@ if (key === 'guest') {
   url.searchParams.set(key, value);
 }
 
+if (key !== 'guest') {
+  window.location.replace(url.href);
+  return;
+}
+
 url.searchParams.set('embed', '1');
 
     const frame = document.getElementById('app');
