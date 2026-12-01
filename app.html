@@ -71,6 +71,14 @@
 
 <script>
   'use strict';
+  if (window.self !== window.top) {
+  document.getElementById('app').remove();
+
+  document.getElementById('status').textContent =
+    'Открой Highland Network в отдельной вкладке.';
+
+  throw new Error('External embedding blocked');
+}
 
   const APP_URL =
     'https://script.google.com/macros/s/AKfycbxS859bY2hYOz-Ss1WpABRUZPeDKRbGr03MJBlLiKoHB5Kb1VP5OZ_5EJQcbI1VNfGK/exec';
