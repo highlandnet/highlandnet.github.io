@@ -233,9 +233,11 @@ if (cleanUrl.href !== window.location.href) {
       return;
     }
 
-    const destination = new URL(APP_URL);
+    const destination = new URL('./app.html', location.href);
 
-    destination.searchParams.set(key, value);
+destination.hash = new URLSearchParams([
+  [key, value]
+]).toString();
 
     button.href = destination.href;
     button.textContent = MODES[key];
@@ -244,8 +246,9 @@ if (cleanUrl.href !== window.location.href) {
     status.textContent =
       'Твоя ссылка готова к открытию.';
 
-    hint.textContent =
-      'После нажатия откроется сайт Highland Network на платформе Google.';
+    hint.textContent = key === 'guest'
+  ? 'Откроется гостевой режим Highland Network.'
+  : 'Откроется защищённое приложение Highland Network.';
   }
 
   render();
