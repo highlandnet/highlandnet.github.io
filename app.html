@@ -117,7 +117,15 @@
     }
 
     const url = new URL(APP_URL);
-    url.searchParams.set(key, value);
+
+if (key === 'guest') {
+  url.searchParams.set('guest', '1');
+  url.searchParams.set('token', value);
+} else {
+  url.searchParams.set(key, value);
+}
+
+url.searchParams.set('embed', '1');
 
     const frame = document.getElementById('app');
 
