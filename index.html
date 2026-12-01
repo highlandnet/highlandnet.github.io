@@ -1,1 +1,247 @@
 
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex,nofollow">
+
+  <title>Highland Network — Древо знакомств</title>
+
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Highland Network">
+  <meta property="og:description" content="Древо знакомств по Шотландии. Объединяем друзей и знакомых.">
+  <meta property="og:url" content="https://highlandnet.github.io/">
+  <meta property="og:image" content="https://raw.githubusercontent.com/naumovmaks2408-del/highland-network-assets/refs/heads/main/Highland_Network.png">
+
+  <link rel="icon" href="https://raw.githubusercontent.com/naumovmaks2408-del/highland-network-assets/refs/heads/main/Highland_Network.png">
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      min-height: 100svh;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      background: radial-gradient(
+        ellipse at top,
+        #233b54,
+        #0b1423 70%
+      );
+      color: #edf4ff;
+      font-family: system-ui, sans-serif;
+    }
+
+    main {
+      width: min(100%, 480px);
+      padding: 40px 26px;
+      text-align: center;
+      background: #101d2e;
+      border: 1px solid #34485e;
+      border-radius: 24px;
+      box-shadow: 0 20px 70px #0005;
+    }
+
+    .logo {
+      width: 120px;
+      height: 120px;
+      object-fit: contain;
+      border-radius: 20px;
+    }
+
+    h1 {
+      font-size: clamp(25px, 6vw, 34px);
+      letter-spacing: 2px;
+      margin: 22px 0 8px;
+    }
+
+    h2 {
+      font-size: 18px;
+      font-weight: 500;
+      color: #b9cde3;
+    }
+
+    p {
+      line-height: 1.6;
+      color: #b9cde3;
+    }
+
+    .button {
+      display: block;
+      background: #a9d5ff;
+      color: #102238;
+      text-decoration: none;
+      font-weight: 700;
+      padding: 15px;
+      border-radius: 12px;
+      margin: 25px 0 12px;
+      transition: background 0.2s;
+    }
+
+    .button:hover {
+      background: #d1e8ff;
+    }
+
+    .button[hidden] {
+      display: none;
+    }
+
+    small {
+      display: block;
+      color: #a7b9cd;
+      line-height: 1.5;
+    }
+
+    footer {
+      border-top: 1px solid #34485e;
+      margin-top: 28px;
+      padding-top: 20px;
+      font-size: 14px;
+    }
+
+    footer a {
+      color: #a9d5ff;
+      text-decoration: none;
+    }
+  </style>
+</head>
+
+<body>
+
+<main>
+
+  <img
+    class="logo"
+    src="https://raw.githubusercontent.com/naumovmaks2408-del/highland-network-assets/refs/heads/main/Highland_Network.png"
+    alt="Highland Network"
+  >
+
+  <h1>HIGHLAND NETWORK</h1>
+  <h2>Древо знакомств по Шотландии</h2>
+
+  <p>
+    Объединяем друзей и знакомых.
+    Исследуй связи между участниками
+    и приглашай новых людей.
+  </p>
+
+  <p id="status" role="status">
+    Для входа воспользуйся своей персональной,
+    гостевой или пригласительной ссылкой.
+  </p>
+
+  <a
+    id="enter"
+    class="button"
+    rel="noreferrer noopener"
+    referrerpolicy="no-referrer"
+    hidden
+  >
+    Продолжить
+  </a>
+
+  <small id="hint">
+    Нет ссылки? Обратись к администратору проекта.
+  </small>
+
+  <noscript>
+    Для перехода необходимо включить JavaScript.
+  </noscript>
+
+  <footer>
+    Вопросы и техническая поддержка:
+    <br>
+    <a href="https://t.me/Maks_Naumov"
+       rel="noreferrer noopener">
+      @Maks_Naumov
+    </a>
+  </footer>
+
+</main>
+
+<script>
+  'use strict';
+
+  const APP_URL =
+    'https://script.google.com/macros/s/AKfycbxS859bY2hYOz-Ss1WpABRUZPeDKRbGr03MJBlLiKoHB5Kb1VP5OZ_5EJQcbI1VNfGK/exec';
+
+  const MODES = {
+    token: 'Открыть личный профиль',
+    guest: 'Открыть гостевой доступ',
+    invite: 'Открыть приглашение',
+    claim: 'Проверить заявку'
+  };
+
+  function render() {
+    const button = document.getElementById('enter');
+    const status = document.getElementById('status');
+    const hint = document.getElementById('hint');
+
+    button.hidden = true;
+    button.removeAttribute('href');
+
+    status.textContent =
+      'Для входа воспользуйся своей персональной, гостевой или пригласительной ссылкой.';
+
+    hint.textContent =
+      'Нет ссылки? Обратись к администратору проекта.';
+
+    if (!window.location.hash) return;
+
+    const params = new URLSearchParams(
+      window.location.hash.slice(1)
+    );
+
+    const entries = [...params.entries()];
+
+    if (entries.length !== 1) {
+      status.textContent = 'Некорректная ссылка.';
+      return;
+    }
+
+    const [key, value] = entries[0];
+
+    if (!Object.prototype.hasOwnProperty.call(MODES, key)) {
+      status.textContent = 'Неизвестный тип ссылки.';
+      return;
+    }
+
+    const valid = key === 'invite'
+      ? /^HN-[A-F0-9]{32}$/.test(value)
+      : /^[a-fA-F0-9-]{72}$/.test(value);
+
+    if (!valid) {
+      status.textContent =
+        'Некорректная ссылка. Обратись к администратору.';
+      return;
+    }
+
+    const destination = new URL(APP_URL);
+
+    destination.searchParams.set(key, value);
+
+    button.href = destination.href;
+    button.textContent = MODES[key];
+    button.hidden = false;
+
+    status.textContent =
+      'Твоя ссылка готова к открытию.';
+
+    hint.textContent =
+      'После нажатия откроется сайт Highland Network на платформе Google.';
+  }
+
+  render();
+
+  window.addEventListener('hashchange', render);
+</script>
+
+</body>
+</html>
+
