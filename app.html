@@ -1,1 +1,139 @@
 
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex,nofollow">
+
+  <title>Highland Network</title>
+
+  <meta property="og:title" content="Highland Network">
+  <meta property="og:description" content="Древо знакомств по Шотландии">
+  <meta property="og:image" content="https://raw.githubusercontent.com/naumovmaks2408-del/highland-network-assets/refs/heads/main/Highland_Network.png">
+
+  <link rel="icon" href="https://raw.githubusercontent.com/naumovmaks2408-del/highland-network-assets/refs/heads/main/Highland_Network.png">
+
+  <style>
+    html, body {
+      margin: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #0b1423;
+      color: #edf4ff;
+      font-family: system-ui, sans-serif;
+    }
+
+    iframe {
+      display: block;
+      width: 100%;
+      height: 100%;
+      border: none;
+    }
+
+    #message {
+      position: fixed;
+      inset: 0;
+      display: grid;
+      place-content: center;
+      text-align: center;
+      padding: 24px;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    a {
+      color: #a9d5ff;
+    }
+  </style>
+</head>
+
+<body>
+
+<div id="message">
+  <h2>Highland Network</h2>
+  <p id="status">Проверка ссылки...</p>
+  <a href="./">Вернуться на главную</a>
+</div>
+
+<iframe
+  id="app"
+  title="Highland Network"
+  referrerpolicy="no-referrer"
+  allow="fullscreen"
+  allowfullscreen
+  hidden>
+</iframe>
+
+<script>
+  'use strict';
+
+  const APP_URL =
+    'https://script.google.com/macros/s/AKfycbxS859bY2hYOz-Ss1WpABRUZPeDKRbGr03MJBlLiKoHB5Kb1VP5OZ_5EJQcbI1VNfGK/exec';
+
+  const cleanUrl = new URL(location.href);
+
+  for (const key of [...cleanUrl.searchParams.keys()]) {
+    if (key.toLowerCase().startsWith('utm_')) {
+      cleanUrl.searchParams.delete(key);
+    }
+  }
+
+  if (cleanUrl.href !== location.href) {
+    history.replaceState(null, '', cleanUrl.href);
+  }
+
+  function start() {
+    const params = new URLSearchParams(
+      location.hash.slice(1)
+    );
+
+    const entries = [...params.entries()];
+    const status = document.getElementById('status');
+
+    if (entries.length !== 1) {
+      status.textContent = 'Необходима действующая ссылка доступа.';
+      return;
+    }
+
+    const [key, value] = entries[0];
+
+    if (!['token', 'guest', 'invite', 'claim'].includes(key)) {
+      status.textContent = 'Неизвестный тип ссылки.';
+      return;
+    }
+
+    const valid = key === 'invite'
+      ? /^HN-[A-F0-9]{32}$/.test(value)
+      : /^[a-fA-F0-9-]{72}$/.test(value);
+
+    if (!valid) {
+      status.textContent = 'Некорректная ссылка.';
+      return;
+    }
+
+    const url = new URL(APP_URL);
+    url.searchParams.set(key, value);
+
+    const frame = document.getElementById('app');
+
+    frame.src = url.href;
+    frame.hidden = false;
+
+    document.getElementById('message').hidden = true;
+  }
+
+  start();
+
+  window.addEventListener('hashchange', () => {
+    location.reload();
+  });
+</script>
+
+</body>
+</html>
+
