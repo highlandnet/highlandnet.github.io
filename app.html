@@ -147,7 +147,17 @@ url.searchParams.set('embed', '1');
 
     document.getElementById('message').hidden = true;
   }
+window.addEventListener('message', event => {
+  if (
+    event.data?.type !== 'HN_EMBED_TEST' ||
+    !event.origin.startsWith('https://')
+  ) return;
 
+  event.source.postMessage({
+    type: 'HN_EMBED_TEST_REPLY',
+    nonce: event.data.nonce
+  }, event.origin);
+});
   start();
 
   window.addEventListener('hashchange', () => {
