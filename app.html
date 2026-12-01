@@ -16,7 +16,7 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#0b1423;col
 </head>
 <body>
 <div id="message"><h2>Highland Network</h2><p id="status">Проверка ссылки...</p><a href="./">Вернуться на главную</a></div>
-<iframe id="app" title="Highland Network" referrerpolicy="no-referrer" allow="fullscreen" hidden></iframe>
+<iframe id="app" title="Highland Network" referrerpolicy="no-referrer" allow="fullscreen; clipboard-write" hidden></iframe>
 <script>
 'use strict';
 if (window.self !== window.top) {
@@ -39,36 +39,30 @@ function start() {
   const valid = key === 'invite' ? /^HN-[A-F0-9]{32}$/.test(value) : /^(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}){2}$/i.test(value);
   if (!valid) {status.textContent = 'Некорректная ссылка.'; return;}
   const url = new URL(APP_URL);
-  const pilot = key === 'token' && new URL(location.href).searchParams.get('pilot') === '1';
-  if (key !== 'guest' && !pilot) {url.searchParams.set(key,value); location.replace(url.href); return;}
-  if (key === 'guest') url.searchParams.set('guest','1');
-  url.searchParams.set('token',value);
+  if (key === 'guest') {
+    url.searchParams.set('guest','1');
+    url.searchParams.set('token',value);
+  } else {
+    url.searchParams.set(key,value);
+  }
   url.searchParams.set('embed','1');
   const frame = document.getElementById('app');
   frame.src = url.href;
   frame.hidden = false;
   document.getElementById('message').hidden = true;
 }
-window.addEventListener('message', event => {
-  if (
-    window.self !== window.top ||
-    event.data?.type !== 'HN_EMBED_TEST' ||
-    !event.origin.startsWith('https://') ||
-    !event.source ||
-    typeof event.data.nonce !== 'string'
-  ) return;
-
-  event.source.postMessage({
-    type: 'HN_EMBED_TEST_REPLY',
-    nonce: event.data.nonce
-  }, event.origin);
-});
-
-start();
-
-window.addEventListener('hashchange', () => {
-  location.reload();
-});
-</script>
-</body>
-</html>
+function isAppSource(source) {
+  const frame = document.getElementById('app');
+  if (!frame || !source) return false;
+  try {
+    let current = source;
+    for (let i = 0; i < 12; i++) {
+      if (current === frame.contentWindow) return true;
+      if (current === window || current === current.parent) return false;
+      current = current.parent;
+    }
+  } catch (_) {}
+  return false;
+}
+function isGoogleOrigin(origin) {
+  try 
